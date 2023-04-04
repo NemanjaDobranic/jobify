@@ -1,5 +1,6 @@
 import { StatusCodes } from "http-status-codes";
 const errorHandlerMiddleware = (err, req, res, next) => {
+  console.log(err);
   //deafult message from controller or generic one otherwise
   const defaultError = {
     statusCode: err.statusCode || StatusCodes.INTERNAL_SERVER_ERROR,
