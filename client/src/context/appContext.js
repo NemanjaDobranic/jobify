@@ -5,7 +5,9 @@ import {
   CLEAR_ALERT,
   SETUP_USER_BEGIN,
   SETUP_USER_SUCCESS,
-  SETUP_USER_ERROR
+  SETUP_USER_ERROR,
+  TOGGLE_SIDEBAR,
+  LOGOUT_USER,
 } from "./actions";
 import axios from "axios";
 
@@ -23,6 +25,7 @@ const initalState = {
   token: token || null,
   userLocation: userLocation || "",
   jobLocation: userLocation || "",
+  showSidebar: false,
 };
 
 const AppContext = React.createContext();
@@ -55,7 +58,10 @@ const AppProvider = ({ children }) => {
     dispatch({ type: SETUP_USER_BEGIN });
 
     try {
-      const response = await axios.post(`/api/v1/auth/${endpoint}`, currentUser);
+      const response = await axios.post(
+        `/api/v1/auth/${endpoint}`,
+        currentUser
+      );
       const { user, token, location } = response.data;
 
       dispatch({
@@ -64,7 +70,7 @@ const AppProvider = ({ children }) => {
           user,
           token,
           location,
-          alertText
+          alertText,
         },
       });
       addUserToLocalStorage({ user, token, location });
@@ -79,9 +85,26 @@ const AppProvider = ({ children }) => {
 
     clearAlert();
   };
+
+  const toggleSidebar = () => {
+    dispatch({ type: TOGGLE_SIDEBAR });
+  };
+
+  const logoutUser = () => {
+    dispatch({ type: LOGOUT_USER });
+    removeUserFromLocalStorage();
+  };
+
   return (
     <AppContext.Provider
-      value={{ ...state, displayAlert, clearAlert, setupUser }}
+      value={{
+        ...state,
+        displayAlert,
+        clearAlert,
+        setupUser,
+        toggleSidebar,
+        logoutUser,
+      }}
     >
       {children}
     </AppContext.Provider>
