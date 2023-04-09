@@ -8,6 +8,9 @@ import {
   SETUP_USER_ERROR,
   TOGGLE_SIDEBAR,
   LOGOUT_USER,
+  UPDATE_USER_BEGIN,
+  UPDATE_USER_SUCCESS,
+  UPDATE_USER_ERROR,
 } from "./actions";
 import axios from "axios";
 
@@ -32,6 +35,37 @@ const AppContext = React.createContext();
 
 const AppProvider = ({ children }) => {
   const [state, dispatch] = useReducer(reducer, initalState);
+
+  // global setup
+  // axios.defaults.headers.common["Authorization"] = `Bearer ${state.token}`;
+
+  // axios
+  const authFetch = axios.create({
+    baseURL: "/api/v1",
+  });
+
+  authFetch.interceptors.request.use(
+    function (config) {
+      config.headers.Authorization = `Bearer ${state.token}`;
+      return config;
+    },
+    function (err) {
+      return Promise.reject(err);
+    }
+  );
+
+  authFetch.interceptors.response.use(
+    function (response) {
+      return response;
+    },
+    function (err) {
+      if (err.response.status === 401) {
+        logoutUser();
+      }
+
+      return Promise.reject(err);
+    }
+  );
 
   const displayAlert = () => {
     dispatch({ type: DISPLAY_ALERT });
@@ -75,12 +109,14 @@ const AppProvider = ({ children }) => {
       });
       addUserToLocalStorage({ user, token, location });
     } catch (error) {
-      dispatch({
-        type: SETUP_USER_ERROR,
-        payload: {
-          msg: error.response.data.msg,
-        },
-      });
+      if (error.response.status !== 401) {
+        dispatch({
+          type: SETUP_USER_ERROR,
+          payload: {
+            msg: error.response.data.msg,
+          },
+        });
+      }
     }
 
     clearAlert();
@@ -95,6 +131,26 @@ const AppProvider = ({ children }) => {
     removeUserFromLocalStorage();
   };
 
+  const updateUser = async (currentUser) => {
+    dispatch({ type: UPDATE_USER_BEGIN });
+    try {
+      const { data } = await authFetch.patch("/auth/updateUser", currentUser);
+      const { user, location, token } = data;
+
+      addUserToLocalStorage({ user, token, location });
+      dispatch({
+        type: UPDATE_USER_SUCCESS,
+        payload: { user, location, token },
+      });
+    } catch (error) {
+      dispatch({
+        type: UPDATE_USER_ERROR,
+        payload: { msg: error.response.data.msg },
+      });
+    }
+    clearAlert();
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -104,6 +160,7 @@ const AppProvider = ({ children }) => {
         setupUser,
         toggleSidebar,
         logoutUser,
+        updateUser,
       }}
     >
       {children}
