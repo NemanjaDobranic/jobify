@@ -4,7 +4,7 @@ import CustomAPIError from "./custom-api.js";
 class UnAuthenticatedError extends CustomAPIError {
     constructor(message) {
       super(message);
-      this.statusCode = StatusCodes.NOT_FOUND;
+      this.statusCode = StatusCodes.UNAUTHORIZED;
     }
   }
 
