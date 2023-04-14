@@ -16,6 +16,7 @@ import {
   CREATE_JOB_SUCCESS,
   GET_JOBS_BEGIN,
   GET_JOBS_SUCCESS,
+  SET_EDIT_JOB,
 } from "./actions";
 import { initalState } from "./appContext";
 
@@ -169,6 +170,22 @@ const reducer = (state, action) => {
       totalJobs: action.payload.totalJobs,
       numOfPages: action.payload.numOfPages,
       isLoading: false,
+    };
+  }
+
+  if (action.type === SET_EDIT_JOB) {
+    const { _id, position, company, jobLocation, status, jobType } =
+      state.jobs.find((job) => job._id === action.payload.id);
+
+    return {
+      ...state,
+      isEditing: true,
+      editJobId: _id,
+      position,
+      company,
+      jobLocation,
+      status,
+      jobType,
     };
   }
 
