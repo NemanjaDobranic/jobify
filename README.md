@@ -13,6 +13,28 @@ A job application tracker built on the **MERN stack**. Register, log every job y
 
 The stats page and its endpoint are placeholders and not implemented yet.
 
+## Screenshots
+
+### Landing page
+
+![Landing page](./screenshots/landing.png)
+
+### Login and register
+
+![Login and register](./screenshots/login.png)
+
+### All jobs
+
+![All jobs](./screenshots/all-jobs.png)
+
+### Add job
+
+![Add job](./screenshots/add-job.png)
+
+### Profile
+
+![Profile](./screenshots/profile.png)
+
 ## Tech stack
 
 | Layer | Tools |
